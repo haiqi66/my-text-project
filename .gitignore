@@ -1,0 +1,15 @@
+# build artifacts (gcc executables, no extension)
+06_指针找最大
+main
+mian
+woc
+jisuanqi
+lianxie
+lianxie1
+lingrui
+
+# common build intermediates
+*.o
+*.out
+*.exe
+
