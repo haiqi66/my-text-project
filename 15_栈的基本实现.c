@@ -1,7 +1,10 @@
 
 这是我为了看看git和github是如何使用而改动的，没有任何其他作用；
  *
- *   typedef struct {
+ *   typedef struct {int x;
+ * if(x>x){
+ * printf("dfdf");
+ * }
  *       int  data[MAXSIZE];   <- 数组，存真正的数据
  *       int  top;             <- 栈顶指针
  *   } Stack;
