@@ -72,7 +72,15 @@ typedef struct {
  */
 
 static int brackets_match(const char *s)
-{
+{int i=0;
+    char ch;
+
+    s->top = 0;
+    while (s[i]!='\0')
+    {
+        /* code */
+    }
+    
     /* TODO */
 }
 

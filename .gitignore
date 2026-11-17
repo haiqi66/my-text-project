@@ -1,15 +1,17 @@
-# build artifacts (gcc executables, no extension)
-06_指针找最大
-main
-mian
-woc
-jisuanqi
-lianxie
-lianxie1
-lingrui
+# 忽略所有无扩展名的编译产物（gcc 生成的可执行文件）
+# 原理：* 忽略一切，再用 ! 保留有扩展名的源码/文档
+*
+!*/
+!*.c
+!*.h
+!*.md
+!*.txt
+!*.py
+!*.json
+!.gitignore
+!README.md
 
-# common build intermediates
+# 常见编译中间产物
 *.o
 *.out
 *.exe
-
