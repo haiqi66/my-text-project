@@ -1,15 +1,13 @@
 #include<stdio.h>
 #include<string.h>
-//putchar getchar返回都是int
-int main(int argc,char const *argv[]){//*argv[]是能贮存字符串的数组指针，它的每个单元可以存字符串
-    //同时char *argv 和char argv[]类似它的每个单元存的是字母
-    int ch;
-    while ((ch=getchar())!=EOF)
-    {putchar(ch);
-        /* code */
-    }
-    
-    printf("EOF\n");
-    
+int main(void){
+    char *b[]={//char *b[]中b[0]=char*;
+        "hello"
+        "djfaosfeuireofjrif"
+    };//
+    char a[][10]={//char a[][10]指a是一个数组，其中每个单元为char[10]（即每个字符串不能超过10个字母）
+        "hello"
+        "djfodsifjdsfaeoirojfi"
+    };
     return 0;
 }
