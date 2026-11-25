@@ -1,32 +1,63 @@
 #include<stdio.h>
-
-    struct 
-    {int x;
-        int y;
-        /* data */
-    }p1,p2;
-    
+#include<stdbool.h>
+ struct  date
+{int month;
+    int day;
+    int year;
+};
+bool isLeap (struct date d);//bool 是函数的返回类型（返回true or false)
+int numberOfDays(struct date d);//今天是否为该月的最后一天，
 int main(int argc,const char *argv[]){
-    struct date                 //struct {
-    {int month;                 // int month;
-        int day;                //  int day;
-        int year;               //int year;
-    };                          //}p1,p2;
-    //struct date p1,p2;         //p1和p2都是一种无名结构，里面有month和day，year
-    //p1和p2都是date，里面有month和day，year的值
+
     struct date today;
+    struct date tomorrow;
+
     
-    today.month=07;//.用于访问结构里的成员
-    today.day=31;
-    today.year=2026;//也能通过struct date today{07，31，2026}；来赋值
-    struct date thismonth={.month = 7,.year = 2026
-        /* data */
-    };
-    
-   
-    
-    printf("Today is %d-%d-%d.\n",today.year,today.month,today.day);//%i与%d类似，但%i可以识别其他的类型如16进制，8进制
-    printf("This month is = %d-%d-%d\n",thismonth.year,thismonth.month,thismonth.day);//没给的值被认为使0；
-    
+    printf("Enter todays date(mm dd yyyy):");
+    scanf("%d %d %d",&today.month,&today.day,&today.year);
+    if(today.day != numberOfDays(today)){
+        tomorrow.day=today.day+1;
+        tomorrow.month=today.month;
+        tomorrow.year=today.year;
+    }else if(today.month==12){
+        tomorrow.day=1;
+        tomorrow.month=1;
+        tomorrow.year=today.year+1;
+
+    }
+    else{
+        tomorrow.day=1;
+        tomorrow.month=today.month+1;
+        tomorrow.year=today.year;
+
+    }
+    printf("tomorrow is %d-%d-%d\n",tomorrow.year,tomorrow.month,tomorrow.day);
     return 0;
 }
+bool isLeap (struct date d){
+bool leap=false;
+if((d.year%4==0 && d.year%100!=0) || d.year%400==0){
+    leap=true;
+    
+}
+return leap;
+
+
+}
+int numberOfDays(struct date d){
+    int days;
+    const int daysPerMonth[12]={31,28,31,30,31,30,31,31,30,31,30,31};
+    if(d.month==2 && isLeap(d)){
+        days=29;
+    }
+    else{
+        days=daysPerMonth[d.month-1];
+    }
+    return days;
+}
+
+
+
+
+
+  
