@@ -1,63 +1,43 @@
 #include<stdio.h>
-#include<stdbool.h>
- struct  date
-{int month;
-    int day;
-    int year;
+
+struct time {
+    int hour;
+    int minutes;
+    int seconds;
+    /* data */
 };
-bool isLeap (struct date d);//bool 是函数的返回类型（返回true or false)
-int numberOfDays(struct date d);//用于判读今天是否为该月的最后一天
-int main(int argc,const char *argv[]){
+struct time timeUpdate(struct time now);
 
-    struct date today;
-    struct date tomorrow;
 
-    
-    printf("Enter todays date(mm dd yyyy):");
-    scanf("%d %d %d",&today.month,&today.day,&today.year);
-    if(today.day != numberOfDays(today)){
-        tomorrow.day=today.day+1;
-        tomorrow.month=today.month;
-        tomorrow.year=today.year;
-    }else if(today.month==12){
-        tomorrow.day=1;
-        tomorrow.month=1;
-        tomorrow.year=today.year+1;
+
+
+int main(void){
+    struct time testTime[5]={//testTime这个数组的每个单元都是一个time类型
+        {11,59,59},{12,0,0},{1,29,59},{23,29,29},{19,12,27}//{11，59，59}中11给hour，59给minutes，59给seconds
+    };
+    int i;
+    for(i=0;i<5;++i){
+        printf("Time is %.2i:%2.i:%.2i\n",testTime[i].hour,testTime[i].minutes,testTime[i].seconds);
+   
+    testTime[i]=timeUpdate(testTime[i]);
+    printf("one second later is%.2d:%.2d:%.2d\n",testTime[i].hour,testTime[i].minutes,testTime[i].seconds);
 
     }
-    else{
-        tomorrow.day=1;
-        tomorrow.month=today.month+1;
-        tomorrow.year=today.year;
-
-    }
-    printf("tomorrow is %d-%d-%d\n",tomorrow.year,tomorrow.month,tomorrow.day);
     return 0;
 }
-bool isLeap (struct date d){
-bool leap=false;
-if((d.year%4==0 && d.year%100!=0) || d.year%400==0){
-    leap=true;
-    
-}
-return leap;
-
-
-}
-int numberOfDays(struct date d){
-    int days;
-    const int daysPerMonth[12]={31,28,31,30,31,30,31,31,30,31,30,31};
-    if(d.month==2 && isLeap(d)){
-        days=29;
+struct time timeUpdate(struct time now)
+{
+    ++now.seconds;
+    if(now.seconds==60){
+        now.seconds=0;
+        now.minutes=now.minutes+1;
+        if(now.minutes==60){
+            now.minutes=0;
+            ++now.hour;
+            if(now.hour==24){
+                now.hour=0;
+            }
+        }
     }
-    else{
-        days=daysPerMonth[d.month-1];
-    }
-    return days;
-}
-
-
-
-
-
-  
+    return now;//这里的return now必不可少。
+};
