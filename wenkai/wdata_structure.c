@@ -6,7 +6,7 @@
     int year;
 };
 bool isLeap (struct date d);//bool 是函数的返回类型（返回true or false)
-int numberOfDays(struct date d);//今天是否为该月的最后一天，
+int numberOfDays(struct date d);//用于判读今天是否为该月的最后一天
 int main(int argc,const char *argv[]){
 
     struct date today;
