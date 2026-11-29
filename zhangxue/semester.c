@@ -1,24 +1,38 @@
-//p6.3
 #include<stdio.h>
-int main(){
-char str[3][80];//用char是因为它代表字符：如'2','a'
-int i,j,c;
-int number=0,space=0,letter=0;
-for(i=0;i<3;i++){
-    scanf("%s",str[i]);
-}
-for(i=0;i<3;i++){
-    for(j=0;str[i][j]!='\0';j++){
-        c=str[i][j];
-        if(c>='0' && c<='9'){
-            number++;
-        }else if(c>='a'&& c<='z' || c>='A' && c<='Z'){
-            letter++;
-        }else{
-            space++;
-        }
+#include<stdlib.h>
+float ave(float sorce[],int n){
+float final;
+float total=0;
+int i=0;
+int max=0;
+int min=0;
+for(i=1;i<n;i++){
+    
+    if(sorce[i]>=sorce[max]){
+        max=i;
+    }
+    
+    if(sorce[i]<sorce[min]){
+        min=i;
     }
 }
-printf("%d %d %d \n",number,letter,space);
+for(i=0;i<n;i++){
+    total =total + sorce[i];
+}
+final=(total-sorce[min]-sorce[max])/(n-2);
+
+    return final;
+}
+int main(){
+int i,j;
+printf("put the number of people");
+scanf("%d",&i);
+float *sorce;
+sorce=(float*)malloc(i*sizeof(float));
+for(j=0;j<i;j++){
+    scanf("%f",&sorce[j]);
+}
+printf("%f\n",ave (sorce,i));
+free(sorce);
     return 0;
 }
