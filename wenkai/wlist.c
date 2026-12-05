@@ -12,6 +12,7 @@ typedef struct _list{
     Node* tail;
 }List;//List的作用是将链表便于管理
 void add(List* pList,int number);
+void print(List* list);
 int main(int argc,const char* argv[]){
     Node* head=NULL;//指针定义即赋空，防止野指针乱串；
     List list;//这里是要真实的结构体对象，而不是地址
@@ -22,9 +23,41 @@ do{
     scanf("%d",&number);
     if(number!=-1){
     head = add(&list,number);
- 
+       
 }
 }while(number!=-1);
+   print(&list);//即使第18行用的不是指针list，但这里传list的地址可以减少复制的字节
+   scanf("%d",&number);
+   Node *p;
+   int isFound=0;
+   for(p=list.head;p;p->next){
+    if(p->value==number){
+        printf("find it");
+        isFound=1;
+        break;//注：break在嵌套循环中只跳出内层（break跳出switch或当前循环，return跳出整个函数）
+    }
+   }
+   if(!isFound){//这里的isFound是将真假颠倒，如isFound=1（为真）这里的！isFound就为假。
+    print("not find it");
+   }
+   Node *q;
+   for(q=NULL,p=list.head;p;q=p,p->next){//但你使用->时，你需要提前判断是否为空！！！！！！！！
+    if(p->value==number){//这里的p->value是安全的，因为循环中有p为空就不能进入的条件
+        if(q){//这里是为了防止q为NULL，所做的应对
+        q->next=p->next;}
+        else{
+            list.head=p->next;
+        }
+        free(p);
+        break;
+    }
+}/*删除整个链表*/
+for(p=head;p;p=q){
+    q=p->next;
+    free(p);
+}
+
+
     return 0;
 }
     //goal:add to linked-list;
@@ -44,3 +77,11 @@ last->next=p;//将last的next指针指向新节点p，完成尾插入。
 }else {
     pList->head=p;}
 }
+void print(List* list){
+      Node *p;
+    for(p=list->head;p;p->next){
+        printf("%d\t",p->value);
+    }
+    printf("\n");
+}
+
