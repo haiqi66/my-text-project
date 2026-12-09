@@ -1,6 +1,11 @@
 #include<stdio.h>
 #include<stdlib.h>
-
+/*链表可以看成将内存中一块块小地方通过next指针串联起来
+每个当前的Node *p指的不过是一块小地方，不像我们具有全局的眼界。
+注意：：：在free(p)所指向的当前的那个小地方时，释放的时当前节点
+所占的内存，而不时p与当前节点的连接，（若p，q同时指向某一节点
+一旦free（p），p和q就悬空了，）
+*/
 typedef struct _node{//链表
     int value;
     struct _node *next;//这里用struct _node 是因为下一给结构也包含着指针和数据
