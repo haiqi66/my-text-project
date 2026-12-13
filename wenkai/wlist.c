@@ -1,92 +1,156 @@
-#include<stdio.h>
-#include<stdlib.h>
-/*链表可以看成将内存中一块块小地方通过next指针串联起来
-每个当前的Node *p指的不过是一块小地方，不像我们具有全局的眼界。
-注意：：：在free(p)所指向的当前的那个小地方时，释放的时当前节点
-所占的内存，而不时p与当前节点的连接，（若p，q同时指向某一节点
-一旦free（p），p和q就悬空了，）
-*/
-typedef struct _node{//链表
-    int value;
-    struct _node *next;//这里用struct _node 是因为下一给结构也包含着指针和数据
-   //（至于不用Node是因为此时Node还未被定义）
-    //node是节点的意思；
-}Node;
-typedef struct _list{
-    Node* head;
-    Node* tail;
-}List;//List的作用是将链表便于管理
-void add(List* pList,int number);
-void print(List* list);
-int main(int argc,const char* argv[]){
-    Node* head=NULL;//指针定义即赋空，防止野指针乱串；
-    List list;//这里是要真实的结构体对象，而不是地址
-    list.head=list.tail=NULL;
-int number;
-list.head=NULL;
-do{
-    scanf("%d",&number);
-    if(number!=-1){
-    head = add(&list,number);
-       
-}
-}while(number!=-1);
-   print(&list);//即使第18行用的不是指针list，但这里传list的地址可以减少复制的字节
-   scanf("%d",&number);
-   Node *p;
-   int isFound=0;
-   for(p=list.head;p;p->next){
-    if(p->value==number){
-        printf("find it");
-        isFound=1;
-        break;//注：break在嵌套循环中只跳出内层（break跳出switch或当前循环，return跳出整个函数）
+#include <stdio.h>
+#include <stdlib.h>
+
+/* ========== 链表部分 ========== */
+
+typedef struct Node {
+    int data;
+    struct Node *next;
+} Node;
+
+/* 创建新节点 */
+Node *node_create(int data) {
+    Node *p = malloc(sizeof(Node));
+    if (!p) {
+        fprintf(stderr, "内存分配失败\n");//C语言中的stdin，stdou，stderr为三个标准流。
+        //其中分别为标准输入/输出/错误。
+        exit(1);
     }
-   }
-   if(!isFound){//这里的isFound是将真假颠倒，如isFound=1（为真）这里的！isFound就为假。
-    print("not find it");
-   }
-   Node *q;
-   for(q=NULL,p=list.head;p;q=p,p->next){//但你使用->时，你需要提前判断是否为空！！！！！！！！
-    if(p->value==number){//这里的p->value是安全的，因为循环中有p为空就不能进入的条件
-        if(q){//这里是为了防止q为NULL，所做的应对
-        q->next=p->next;}
-        else{
-            list.head=p->next;
+    p->data = data;
+    p->next = NULL;
+    return p;
+}
+
+/* 尾插 */
+void list_append(Node **head, int data) {
+    Node *p = node_create(data);
+    if (*head == NULL) {
+        *head = p;
+        return;
+    }
+    Node *cur = *head;
+    while (cur->next) cur = cur->next;
+    cur->next = p;
+}
+
+/* 按值删除第一个匹配节点，返回 1 成功，返回0为未找到 */
+int list_remove(Node **head, int data) {
+    Node *cur = *head, *prev = NULL;
+    while (cur) {
+        if (cur->data == data) {
+            if (prev) prev->next = cur->next;
+            else      *head = cur->next;
+            free(cur);
+            return 1;
         }
-        free(p);
-        break;
+        prev = cur;
+        cur = cur->next;
     }
-}/*删除整个链表*/
-for(p=head;p;p=q){
-    q=p->next;
-    free(p);
-}
-
-
     return 0;
 }
-    //goal:add to linked-list;
-void add(List* pList,int number){
-Node *p;
-p=(Node*)malloc(sizeof(Node));//将p指向所申请的内存；
-p->value=number;
-p->next=NULL;//这里的next即为指针
-//find the last
-Node *last=pList->head;
-if(last!=NULL){
-while (last->next){//如果last的指针不为空
-    last=last->next;//让last指向下个节点
-}
-last->next=p;//将last的next指针指向新节点p，完成尾插入。
-//尾插入：每次输入的number都会给p->value;同时p->next始终保持NULL；使输入的值能不停地连接在链表末尾
-}else {
-    pList->head=p;}
-}
-void print(List* list){
-      Node *p;
-    for(p=list->head;p;p->next){
-        printf("%d\t",p->value);
-    }
-    printf("\n");
+
+void list_print(const Node *head) {
+    for (const Node *p = head; p; p = p->next)
+        printf("%d%s", p->data, p->next ? " -> " : " -> NULL\n");
+    if (!head) printf("NULL\n");
 }
 
+void list_destroy(Node **head) {
+    Node *cur = *head;
+    while (cur) {
+        Node *tmp = cur;
+        cur = cur->next;
+        free(tmp);
+    }
+    *head = NULL;
+}
+
+/* ========== 栈部分（复用链表节点） ========== */
+
+typedef struct {
+    Node *top;   /* 栈顶即链表头 */
+    int size;
+} Stack;
+
+void stack_init(Stack *s) {
+    s->top = NULL;
+    s->size = 0;
+}
+
+/* 入栈：头插 O(1) */
+void stack_push(Stack *s, int data) {
+    Node *p = node_create(data);
+    p->next = s->top;
+    s->top = p;
+    s->size++;
+}
+
+/* 出栈：删头 O(1)，返回 1 成功 / 0 栈空 */
+int stack_pop(Stack *s, int *out) {
+    if (!s->top) return 0;
+    Node *p = s->top;
+    if (out) *out = p->data;
+    s->top = p->next;
+    free(p);
+    s->size--;
+    return 1;
+}
+
+/* 看栈顶 */
+int stack_peek(const Stack *s, int *out) {
+    if (!s->top) return 0;
+    if (out) *out = s->top->data;
+    return 1;
+}
+
+int stack_is_empty(const Stack *s) { return s->top == NULL; }
+
+void stack_print(const Stack *s) {
+    printf("栈(顶->底): ");
+    for (const Node *p = s->top; p; p = p->next)
+        printf("%d ", p->data);
+    printf("| size=%d\n", s->size);
+}
+
+void stack_destroy(Stack *s) {
+    int tmp;
+    while (stack_pop(s, &tmp));
+}
+
+/* ========== 测试 ========== */
+
+int main(void) {
+    /* 链表测试 */
+    Node *list = NULL;
+    list_append(&list, 10);
+    list_append(&list, 20);
+    list_append(&list, 30);
+    printf("链表: ");
+    list_print(list);
+    list_remove(&list, 20);
+    printf("删除20后: ");
+    list_print(list);
+    list_destroy(&list);
+
+    printf("\n");
+
+    /* 栈测试 */
+    Stack s;
+    stack_init(&s);
+    stack_push(&s, 1);
+    stack_push(&s, 2);
+    stack_push(&s, 3);
+    stack_print(&s);          /* 3 2 1 */
+
+    int v;
+    stack_peek(&s, &v);
+    printf("栈顶: %d\n", v);  /* 3 */
+
+    stack_pop(&s, &v);
+    printf("弹出: %d\n", v);  /* 3 */
+    stack_print(&s);          /* 2 1 */
+
+    stack_destroy(&s);
+    printf("栈空? %s\n", stack_is_empty(&s) ? "是" : "否");
+    return 0;
+}
