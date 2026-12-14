@@ -1,64 +1,139 @@
-#include<stdio.h>
-#include<string.h>
-#define CAP 256
-typedef struct{
-    char data[CAP];
-    int elemSize;
-    int top;
-}GStack;
-/*
-    初始化栈：告诉栈"一格多大"，并把栈清空。
-    s—— 要初始化的栈，传地址
-    elemSize —— 每个元素占几字节，如 sizeof(int)=4、sizeof(double)=8
-    用法：gs_init(&s, sizeof(int));
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+typedef struct {
+    void* pBase;      // 栈底：malloc 分配的起始地址
+    void* pTop;       // 栈顶指针：指向下一个可写位置
+    int elementSize;  // 单个元素字节数（决定"泛型"）
+    int stackSize;    // 栈容量：最多存多少个元素
+} Stack;
+/* 计算当前元素个数;s无效或未初始化时返回 0 */
+static int StackCount(const Stack* s) ;
+    /*
+ * 初始化栈
+ * s           : 待初始化的栈变量（如 Stack st; 传 &st）
+ * elementSize : 单个元素字节数，如 sizeof(int)
+ * capacity    : 栈容量（元素个数）
+ * 返回         : 0 成功；-1 失败（参数非法或内存不足）
  */
-void gs_init(GStack *s,int elemSize);
+int StackInit(Stack* s, int elementSize, int capacity) ;
+/* 销毁栈：释放内存并清零字段，避免野指针 */
+void StackDestroy(Stack* s); 
+/* 栈空返回 1，否则 0 */
+int StackEmpty(const Stack* s);
+/* 返回当前栈内元素个数 */
+int StackSize(const Stack* s);
 /*
-    压栈：把 elem 指向的那 elemSize 个字节搬到栈顶。
-    s—— 目标栈，传地址
-    elem —— 要存的数据的地址，必须传地址（&a），不能传值（a）
-    返回 —— 1 成功；0 栈满
-    用法：int a = 10; gs_push(&s, &a);
+ * 入栈：把 elem 指向的一个元素拷到栈顶，pTop 后移一格
+ * 返回：0 成功；-1 失败（栈满或参数非法）
  */
-int gs_push(GStack *s,void *elem);
+int StackPush(Stack* s, const void* elem);
 /*
-    出栈：把栈顶的elemSize个字节搬到 out，并删除该元素。
-    s——来源栈，传地址
-    out —— 接收数据的变量地址，必须传地址（&got）
-    返回 —— 1 成功；0 栈空
-    注意：先 top-- 再取，因为 top 存的是"元素个数"
-    用法：int got; gs_pop(&s, &got);
+ * 出栈：pTop 回退一格，元素拷到 out
+ * out: 接收元素的缓冲区；传 NULL 表示只弹出不保存
+ * 返回: 0 成功；-1 失败（栈空）
  */
-int gs_pop(GStack *s,void *out);
-void gs_init(GStack *s,int elemSize){
-    s->elemSize=elemSize;
-    s->top=0;
-}
- int gs_push(GStack *s,void *elem){
-        if(s->top * s->elemSize+s->elemSize>CAP){//这里加上s->elemSize的原因是为了确保可以加进去下一个值
-            return 0;}
-            memcpy(s->data + s->top *s->elemSize,elem,s->elemSize);
-            s->top++;
-            return 1;
+int StackPop(Stack* s, void* out);
+/*
+ * 读栈顶只拷贝不弹出，pTop 不动
+ * 返回：0成功；-1失败（栈空或 out 为 NULL）
+ */
+int StackTop(const Stack* s, void* out);
+
+
+/*计算当前元素个数；s无效或未初始化时返回0*/
+static int StackCount(const Stack* s) {
+    if (!s || s->elementSize <= 0 || !s->pBase) {
+        return 0;
     }
-    int gs_pop(GStack *s,void *out){
-        if(s->top==0){
-            return 0;
-        }
-        s->top--;
-        memcpy(out,s->data+s->top*s->elemSize,s->elemSize);//memcpy(目的地，来源，字符大小)
+    return (int)(((char*)s->pTop - (char*)s->pBase) / s->elementSize);
+}
+/*
+ * 初始化栈
+ * s:待初始化的栈变量（如Stack st;传&st）
+ * elementSize :字节的大小
+ * capacity: 栈容量
+ * 返回: 0 成功；-1失败（参数非法或内存不足）
+ */
+int StackInit(Stack* s, int elementSize, int capacity) {
+    if (!s || elementSize <= 0 || capacity <= 0) {
+        return -1;
+    }
+    s->pBase = malloc((unsigned)elementSize * capacity);
+    if (!s->pBase) {
+        return -1;
+    }               // malloc 失败
+    s->pTop=s->pBase;                 
+    s->elementSize=elementSize;
+    s->stackSize=capacity;
+    return 0;
+}
+/* 销毁栈：释放内存并清零字段，避免野指针 */
+void StackDestroy(Stack* s) {
+    if (!s) return;
+    free(s->pBase);
+    s->pBase=s->pTop=NULL;
+    s->elementSize= s->stackSize=0;
+}
+
+/* 栈空返回1,否则 0 */
+int StackEmpty(const Stack* s) {
+    return StackCount(s)==0;
+}
+
+/* 栈满返回 1，否则 0；s 为 NULL 时按"满"处理 */
+int StackFull(const Stack* s) {
+    return s && StackCount(s) >= s->stackSize;
+}
+/*返回当前栈内元素个数*/
+int StackSize(const Stack* s) {
+    return StackCount(s);
+}
+/* 入栈：把 elem 指向的一个元素拷到栈顶，pTop 后移一格返回：0 成功；-1 失败*/
+int StackPush(Stack* s,const void* elem) {
+    if (!s || !elem || StackFull(s)) return -1;
+    memcpy(s->pTop, elem, (unsigned)s->elementSize);
+    // void* 不能做指针运算，先转 char* 再按字节偏移
+    s->pTop = (char*)s->pTop + s->elementSize;
+    return 0;
+}
+/*
+ * 出栈pTop回退一格，元素拷到out，他是接收元素的缓冲区；传 NULL 表示只弹出不保存
+ * 返回:0成功；-1 失败（栈空）
+ */
+int StackPop(Stack* s, void* out) {
+    if (StackEmpty(s)) return -1;
+    s->pTop = (char*)s->pTop - s->elementSize;
+    if (out) memcpy(out, s->pTop, (unsigned)s->elementSize);
+    return 0;
+}
+
+/*
+ * 读栈顶：只拷贝不弹出，pTop 不动
+ * 返回：0 成功；-1 失败（栈空或 out 为 NULL）
+ */
+int StackTop(const Stack* s, void* out) {
+    if (StackEmpty(s) || !out) return -1;
+    memcpy(out, (char*)s->pTop - s->elementSize, (size_t)s->elementSize);
+    return 0;
+}
+
+int main(void) {
+    Stack st;
+    if (StackInit(&st, sizeof(int), 5) != 0){
         return 1;
     }
-int main(void){
-GStack si, sd;
-int a = 10, got_i;
-double d = 3.14, got_d;
-gs_init(&si, sizeof(int));       
-gs_init(&sd, sizeof(double));    
-gs_push(&si, &a);
-gs_push(&sd, &d);
-gs_pop(&si, &got_i);
-gs_pop(&sd, &got_d);
-printf("%d, %.2f\n", got_i, got_d);  
+
+    for (int i = 1; i <= 5; ++i) {
+        StackPush(&st, &i);
+    }
+
+    int x;
+    while (StackPop(&st, &x) == 0) {
+        printf("%d ", x);
+    }
+    printf("\n");
+
+    StackDestroy(&st);
     return 0;
 }
