@@ -1,43 +1,38 @@
 #include <stdio.h>
 #include <stdlib.h>
-
-/* ========== 链表部分 ========== */
-
 typedef struct Node {
     int data;
     struct Node *next;
 } Node;
-
 /* 创建新节点 */
 Node *node_create(int data) {
     Node *p = malloc(sizeof(Node));
     if (!p) {
-        fprintf(stderr, "内存分配失败\n");//C语言中的stdin，stdou，stderr为三个标准流。
-        //其中分别为标准输入/输出/错误。
+      fprintf(stderr, "内存分配失败\n");
         exit(1);
     }
     p->data = data;
     p->next = NULL;
     return p;
 }
-
-/* 尾插 */
+/* 尾插 */    
 void list_append(Node **head, int data) {
     Node *p = node_create(data);
     if (*head == NULL) {
         *head = p;
         return;
     }
-    Node *cur = *head;
-    while (cur->next) cur = cur->next;
+    Node *cur = *head;//不能用head走，因为如果让它走那么他走的时候他前面的节点全部断了；
+    while (cur->next){//循环的条件是cur的next里存的不是空地址（也就是它的后面还挂着其他节点）
+         cur = cur->next;
+    }
     cur->next = p;
 }
-
 /* 按值删除第一个匹配节点，返回 1 成功，返回0为未找到 */
 int list_remove(Node **head, int data) {
     Node *cur = *head, *prev = NULL;
     while (cur) {
-        if (cur->data == data) {
+        if (cur->data==data) {
             if (prev) prev->next = cur->next;
             else      *head = cur->next;
             free(cur);
@@ -48,13 +43,11 @@ int list_remove(Node **head, int data) {
     }
     return 0;
 }
-
 void list_print(const Node *head) {
     for (const Node *p = head; p; p = p->next)
         printf("%d%s", p->data, p->next ? " -> " : " -> NULL\n");
     if (!head) printf("NULL\n");
 }
-
 void list_destroy(Node **head) {
     Node *cur = *head;
     while (cur) {
@@ -64,14 +57,11 @@ void list_destroy(Node **head) {
     }
     *head = NULL;
 }
-
 /* ========== 栈部分（复用链表节点） ========== */
-
 typedef struct {
     Node *top;   /* 栈顶即链表头 */
     int size;
 } Stack;
-
 void stack_init(Stack *s) {
     s->top = NULL;
     s->size = 0;
@@ -84,7 +74,6 @@ void stack_push(Stack *s, int data) {
     s->top = p;
     s->size++;
 }
-
 /* 出栈：删头 O(1)，返回 1 成功 / 0 栈空 */
 int stack_pop(Stack *s, int *out) {
     if (!s->top) return 0;
