@@ -1,5 +1,15 @@
+/*关键：我们可以将链表看成一艘艘小船，每个船只有一根（注意：即使在插入等操作时也只有一根绳子）
+这些船都飘流在海里，只要绳子一断，就找不到船了，只有头节点是连在岸上的，其他都是一个个依附于它的
+而每个L->next可以被看成顺着绳子向下一艘船前进。为了消除头节点的特殊性，我们通常不在头节点的data里放值。
+那我们的插入，删除等操作不过是将拉来拉走一艘船罢了。（每根船只有一根绳哦，头节点除外）因而即使是头节点的插入，
+也是插在头节点的后面（要记住：头节点永远在最前面）。
+而L->next可以在某些程度上代表绳子，L->next既可以通往下一艘船，还可以重新绑定船。在插入同经常同时使用这两种作用。
+注意这里的L->next才算第一个节点，遍历就从这开始。（L是哑节点）
+
+*/
 #include <stdio.h>
 #include <stdlib.h>
+
 typedef struct Node {
     int data;
     struct Node *next;
@@ -22,8 +32,8 @@ void list_append(Node **head, int data) {
         *head = p;
         return;
     }
-    Node *cur = *head;//不能用head走，因为如果让它走那么他走的时候他前面的节点全部断了；
-    while (cur->next){//循环的条件是cur的next里存的不是空地址（也就是它的后面还挂着其他节点）
+    Node *cur = *head;
+    while (cur->next){
          cur = cur->next;
     }
     cur->next = p;
@@ -57,7 +67,6 @@ void list_destroy(Node **head) {
     }
     *head = NULL;
 }
-/* ========== 栈部分（复用链表节点） ========== */
 typedef struct {
     Node *top;   /* 栈顶即链表头 */
     int size;
@@ -105,9 +114,6 @@ void stack_destroy(Stack *s) {
     int tmp;
     while (stack_pop(s, &tmp));
 }
-
-/* ========== 测试 ========== */
-
 int main(void) {
     /* 链表测试 */
     Node *list = NULL;
@@ -120,25 +126,19 @@ int main(void) {
     printf("删除20后: ");
     list_print(list);
     list_destroy(&list);
-
     printf("\n");
-
-    /* 栈测试 */
     Stack s;
     stack_init(&s);
     stack_push(&s, 1);
     stack_push(&s, 2);
     stack_push(&s, 3);
-    stack_print(&s);          /* 3 2 1 */
-
+    stack_print(&s);       
     int v;
     stack_peek(&s, &v);
-    printf("栈顶: %d\n", v);  /* 3 */
-
+    printf("栈顶: %d\n", v); 
     stack_pop(&s, &v);
-    printf("弹出: %d\n", v);  /* 3 */
-    stack_print(&s);          /* 2 1 */
-
+    printf("弹出: %d\n", v);
+    stack_print(&s); 
     stack_destroy(&s);
     printf("栈空? %s\n", stack_is_empty(&s) ? "是" : "否");
     return 0;
