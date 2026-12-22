@@ -1,29 +1,42 @@
-//链表
 #include<stdio.h>
 #include<stdlib.h>
-typedef struct Node{
-    int data;
-    struct Node *next;
-}Node;
-Node* createnode(int data){
-    Node *newnode=(Node *)malloc(sizeof(Node));
-    if(newnode==NULL){
-        printf("false");
-        exit(1);
-    }
-    newnode->data=data;
-    newnode->next=NULL;
+#define MAX 100
+typedef struct{
+    int data[MAX];
+    int front;
+    int rear;
+}Queue;
+void init_queue(Queue *q){
+    q->front=q->rear=0;
+
 }
-void insert(Node **head,int data){
-    Node *newnode=createnode(data);
-    if(*head==NULL){
-        *head=newnode;
+int isempty(Queue *q){
+    return q->front==q->rear;
+}
+int isfull(Queue *q){
+    return q->rear==MAX;
+}
+void en_queue(Queue *q,int x){
+    if(isfull(q)){
+        printf("it is full");
         return ;
     }
-    Node *s=*head;
-    while(s->next!=NULL){
-        s=s->next;
-
+    q->data[q->rear]=x;
+    q->rear++;
+    printf("entry the queue success");
+}
+void de_queue(Queue *q,int *out){
+    if(isempty(q)){
+        printf("the queue is empty");
+        return ;
     }
-    s->next=newnode;
+    *out =q->data[q->front];
+    q->front++;
+
+}
+void pri(Queue *q){
+    for(int i=q->front;i<q->rear;i++){
+        printf("%d ",q->data[i]);
+    }
+    printf("\n");
 }
